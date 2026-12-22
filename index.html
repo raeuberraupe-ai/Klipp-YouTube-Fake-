@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klipp – Videos &amp; Shorts</title>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #181818;
+      --surface-hover: #272727;
+      --border: #303030;
+      --text: #f1f1f1;
+      --text-muted: #aaaaaa;
+      --accent: #ff2d55;
+      --accent-hover: #ff4769;
+      --blue: #3ea6ff;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 60px;
+      background: rgba(15, 15, 15, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 24px;
+      background: var(--accent);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-icon svg {
+      width: 14px;
+      height: 14px;
+      fill: #fff;
+      margin-left: 2px;
+    }
+
+    .search-bar {
+      flex: 1;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-bar input {
+      width: 100%;
+      height: 38px;
+      background: #121212;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 0 16px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-bar input:focus {
+      border-color: var(--blue);
+    }
+
+    .btn {
+      background: var(--surface-hover);
+      color: var(--text);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #3a3a3a;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 60px);
+    }
+
+    nav.sidebar {
+      width: 210px;
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: background 0.15s;
+    }
+
+    .nav-item:hover {
+      background: var(--surface);
+    }
+
+    .nav-item.active {
+      background: var(--surface-hover);
+      font-weight: 700;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    main {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    /* Empty state */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-muted);
+      gap: 14px;
+    }
+
+    .empty-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .empty-state h2 {
+      color: var(--text);
+      font-size: 1.3rem;
+    }
+
+    .empty-state p {
+      max-width: 380px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    /* Video Grid */
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .video-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.15s;
+    }
+
+    .video-card:hover .thumb-wrap video {
+      transform: scale(1.03);
+    }
+
+    .thumb-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border);
+    }
+
+    .thumb-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.25s ease;
+    }
+
+    .badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .video-meta {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .video-info h3 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .video-info p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Shorts Feed */
+    .shorts-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding-bottom: 40px;
+    }
+
+    .short-card {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 9 / 16;
+      background: #000;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .short-card video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .short-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+      background: linear-gradient(transparent 55%, rgba(0, 0, 0, 0.88));
+      pointer-events: none;
+    }
+
+    .short-overlay * {
+      pointer-events: auto;
+    }
+
+    .short-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      padding-right: 52px;
+    }
+
+    .short-channel {
+      font-size: 0.85rem;
+      color: #ddd;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .short-actions {
+      position: absolute;
+      right: 12px;
+      bottom: 70px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .short-action-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(24, 24, 24, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .short-action-btn:hover {
+      background: rgba(50, 50, 50, 0.95);
+      transform: scale(1.06);
+    }
+
+    .short-action-btn.liked {
+      color: var(--accent);
+    }
+
+    .short-action-count {
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: -8px;
+      text-shadow: 0 1px 4px #000;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 24px;
+      position: relative;
+    }
+
+    .modal.player-modal {
+      max-width: 880px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.2rem;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .close-btn:hover {
+      color: #fff;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: #121212;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--blue);
+    }
+
+    /* Player Details */
+    .player-video-wrap {
+      width: 100%;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .player-video-wrap video {
+      width: 100%;
+      max-height: 62vh;
+      display: block;
+    }
+
+    .player-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .player-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .channel-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-sub.subscribed {
+      background: var(--surface-hover);
+      color: var(--text-muted);
+    }
+
+    .player-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .player-desc {
+      margin-top: 12px;
+      background: #121212;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: #ddd;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .comments-section {
+      margin-top: 20px;
+    }
+
+    .comments-section h3 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .comment-form input {
+      flex: 1;
+      background: #121212;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 9px 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .comment-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #242424;
+      font-size: 0.9rem;
+    }
+
+    .comment-item strong {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      nav.sidebar {
+        width: 100%;
+        flex-direction: row;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 8px;
+        justify-content: space-around;
+      }
+
+      .nav-item {
+        justify-content: center;
+        padding: 8px 10px;
+        font-size: 0.85rem;
+        gap: 6px;
+      }
+
+      header {
+        padding: 0 12px;
+        gap: 10px;
+      }
+
+      .logo span {
+        display: none;
+      }
+
+      main {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo" onclick="switchTab('home')">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <span>Klipp</span>
+    </div>
+
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Auf Klipp suchen..." oninput="render()" />
+    </div>
+
+    <button class="btn btn-primary" onclick="openUploadModal()">+ Hochladen</button>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar">
+      <button class="nav-item active" id="tab-home" onclick="switchTab('home')">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        Startseite
+      </button>
+      <button class="nav-item" id="tab-shorts" onclick="switchTab('shorts')">
+        <svg viewBox="0 0 24 24"><path d="M17.77 10.32l-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zM10 14.65v-5.3L15 12l-5 2.65z"/></svg>
+        Shorts
+      </button>
+    </nav>
+
+    <main id="mainContent"></main>
+  </div>
+
+  <!-- Upload Modal -->
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Auf Klipp hochladen</h2>
+        <button class="close-btn" onclick="closeUploadModal()">&times;</button>
+      </div>
+      <form id="uploadForm" onsubmit="handleUpload(event)">
+        <div class="form-group">
+          <label for="uploadType">Format wählen</label>
+          <select id="uploadType">
+            <option value="video">Langes Video (16:9)</option>
+            <option value="short">Short (9:16 Kurzvideo)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="uploadFile">Videodatei (MP4, WebM, MOV)</label>
+          <input type="file" id="uploadFile" accept="video/*" required />
+        </div>
+        <div class="form-group">
+          <label for="uploadTitle">Titel</label>
+          <input type="text" id="uploadTitle" placeholder="Gib deinem Klipp einen Titel..." required maxlength="100" />
+        </div>
+        <div class="form-group">
+          <label for="uploadChannel">Kanalname</label>
+          <input type="text" id="uploadChannel" placeholder="z. B. Mein Kanal" required maxlength="40" />
+        </div>
+        <div class="form-group">
+          <label for="uploadDesc">Beschreibung (optional)</label>
+          <textarea id="uploadDesc" rows="3" placeholder="Worum geht es in deinem Video?"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;">
+          Jetzt veröffentlichen
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Player Modal -->
+  <div class="modal-backdrop" id="playerModal" onclick="if(event.target === this) closePlayerModal()">
+    <div class="modal player-modal">
+      <div class="modal-header">
+        <span style="font-weight:700; color:var(--text-muted);">Klipp Player</span>
+        <button class="close-btn" onclick="closePlayerModal()">&times;</button>
+      </div>
+      <div class="player-video-wrap">
+        <video id="playerVideo" controls autoplay></video>
+      </div>
+      <div class="player-title" id="playerTitle"></div>
+      <div class="player-bar">
+        <div class="channel-row">
+          <div class="avatar" id="playerAvatar"></div>
+          <div>
+            <div style="font-weight:700;" id="playerChannel"></div>
+            <div style="font-size:0.8rem; color:var(--text-muted);" id="playerMeta"></div>
+          </div>
+          <button class="btn btn-primary btn-sub" id="subscribeBtn" onclick="toggleSubscribe()">Abonnieren</button>
+        </div>
+        <div class="player-actions">
+          <button class="btn" id="likeBtn" onclick="toggleLikeCurrent()">
+            &#128077; <span id="likeCount">0</span>
+          </button>
+        </div>
+      </div>
+      <div class="player-desc" id="playerDesc" style="display:none;"></div>
+
+      <div class="comments-section">
+        <h3 id="commentsHeading">Kommentare (0)</h3>
+        <form class="comment-form" onsubmit="addComment(event)">
+          <input type="text" id="commentInput" placeholder="Kommentar schreiben..." required />
+          <button type="submit" class="btn btn-primary">Senden</button>
+        </form>
+        <div id="commentsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Startet komplett leer ohne Demo-Daten
+    let items = [];
+    let subscriptions = new Set();
+    let currentTab = 'home';
+    let currentItemId = null;
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tab-home').classList.toggle('active', tab === 'home');
+      document.getElementById('tab-shorts').classList.toggle('active', tab === 'shorts');
+      render();
+    }
+
+    function openUploadModal(defaultType) {
+      if (defaultType) {
+        document.getElementById('uploadType').value = defaultType;
+      }
+      document.getElementById('uploadModal').classList.add('open');
+    }
+
+    function closeUploadModal() {
+      document.getElementById('uploadModal').classList.remove('open');
+      document.getElementById('uploadForm').reset();
+    }
+
+    function handleUpload(event) {
+      event.preventDefault();
+      const fileInput = document.getElementById('uploadFile');
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      const type = document.getElementById('uploadType').value;
+      const title = document.getElementById('uploadTitle').value.trim();
+      const channel = document.getElementById('uploadChannel').value.trim();
+      const description = document.getElementById('uploadDesc').value.trim();
+
+      const url = URL.createObjectURL(file);
+      const newItem = {
+        id: 'klipp_' + Date.now(),
+        type,
+        title,
+        channel,
+        description,
+        url,
+        views: 0,
+        likes: 0,
+        liked: false,
+        comments: [],
+        createdAt: new Date().toLocaleDateString('de-DE')
+      };
+
+      items.unshift(newItem);
+      closeUploadModal();
+      switchTab(type === 'short' ? 'shorts' : 'home');
+    }
+
+    function render() {
+      const main = document.getElementById('mainContent');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const filtered = items.filter(item => {
+        const matchesTab = currentTab === 'home' ? item.type === 'video' : item.type === 'short';
+        const matchesQuery =
+          !query ||
+          item.title.toLowerCase().includes(query) ||
+          item.channel.toLowerCase().includes(query);
+        return matchesTab && matchesQuery;
+      });
+
+      if (currentTab === 'home') {
+        if (filtered.length === 0) {
+          main.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">&#127916;</div>
+              <h2>Noch keine Videos auf Klipp</h2>
+              <p>${query ? 'Keine Ergebnisse für deine Suche.' : 'Lade dein erstes langes Video (16:9) hoch, um loszulegen.'}</p>
+              <button class="btn btn-primary" onclick="openUploadModal('video')">+ Erstes Video hochladen</button>
+            </div>
+          `;
+          return;
+        }
+
+        main.innerHTML = `
+          <div class="section-title">Videos</div>
+          <div class="video-grid">
+            ${filtered.map(v => `
+              <div class="video-card" onclick="openPlayer('${v.id}')">
+                <div class="thumb-wrap">
+                  <video src="${v.url}" muted preload="metadata"></video>
+                  <span class="badge">VIDEO</span>
+                </div>
+                <div class="video-meta">
+                  <div class="avatar">${escapeHtml(v.channel.charAt(0))}</div>
+                  <div class="video-info">
+                    <h3>${escapeHtml(v.title)}</h3>
+                    <p>${escapeHtml(v.channel)}</p>
+                    <p>${v.views} Aufrufe &bull; ${v.createdAt}</p>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        if (filtered.length === 0) {
+          main.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">&#9889;</div>
+              <h2>Noch keine Shorts vorhanden</h2>
+              <p>${query ? 'Keine Shorts gefunden.' : 'Lade dein erstes vertikales Kurzvideo (9:16) hoch.'}</p>
+              <button class="btn btn-primary" onclick="openUploadModal('short')">+ Erstes Short hochladen</button>
+            </div>
+          `;
+          return;
+        }
+
+        main.innerHTML = `
+          <div class="shorts-container">
+            ${filtered.map(s => `
+              <div class="short-card">
+                <video src="${s.url}" controls loop playsinline></video>
+                <div class="short-actions">
+                  <button class="short-action-btn ${s.liked ? 'liked' : ''}" onclick="toggleLikeShort('${s.id}')" title="Gefällt mir">
+                    &#10084;
+                  </button>
+                  <span class="short-action-count">${s.likes}</span>
+                  <button class="short-action-btn" onclick="openPlayer('${s.id}')" title="Kommentare">
+                    &#128172;
+                  </button>
+                  <span class="short-action-count">${s.comments.length}</span>
+                </div>
+                <div class="short-overlay">
+                  <div class="short-title">${escapeHtml(s.title)}</div>
+                  <div class="short-channel">
+                    <div class="avatar" style="width:26px;height:26px;font-size:0.75rem;">${escapeHtml(s.channel.charAt(0))}</div>
+                    <span>@${escapeHtml(s.channel)}</span>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function openPlayer(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      currentItemId = id;
+      item.views += 1;
+
+      const videoEl = document.getElementById('playerVideo');
+      videoEl.src = item.url;
+
+      document.getElementById('playerTitle').textContent = item.title;
+      document.getElementById('playerAvatar').textContent = item.channel.charAt(0);
+      document.getElementById('playerChannel').textContent = item.channel;
+      document.getElementById('playerMeta').textContent = `${item.views} Aufrufe • ${item.createdAt}`;
+
+      const descEl = document.getElementById('playerDesc');
+      if (item.description) {
+        descEl.style.display = 'block';
+        descEl.textContent = item.description;
+      } else {
+        descEl.style.display = 'none';
+      }
+
+      updatePlayerButtons(item);
+      renderComments(item);
+      document.getElementById('playerModal').classList.add('open');
+      render();
+    }
+
+    function closePlayerModal() {
+      const videoEl = document.getElementById('playerVideo');
+      videoEl.pause();
+      videoEl.src = '';
+      currentItemId = null;
+      document.getElementById('playerModal').classList.remove('open');
+    }
+
+    function updatePlayerButtons(item) {
+      const likeBtn = document.getElementById('likeBtn');
+      document.getElementById('likeCount').textContent = item.likes;
+      likeBtn.style.color = item.liked ? 'var(--accent)' : 'var(--text)';
+
+      const subBtn = document.getElementById('subscribeBtn');
+      const isSub = subscriptions.has(item.channel);
+      subBtn.textContent = isSub ? 'Abonniert' : 'Abonnieren';
+      subBtn.classList.toggle('subscribed', isSub);
+    }
+
+    function toggleLikeCurrent() {
+      const item = items.find(i => i.id === currentItemId);
+      if (!item) return;
+      item.liked = !item.liked;
+      item.likes += item.liked ? 1 : -1;
+      updatePlayerButtons(item);
+      render();
+    }
+
+    function toggleLikeShort(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      item.liked = !item.liked;
+      item.likes += item.liked ? 1 : -1;
+      render();
+    }
+
+    function toggleSubscribe() {
+      const item = items.find(i => i.id === currentItemId);
+      if (!item) return;
+      if (subscriptions.has(item.channel)) {
+        subscriptions.delete(item.channel);
+      } else {
+        subscriptions.add(item.channel);
+      }
+      updatePlayerButtons(item);
+    }
+
+    function addComment(event) {
+      event.preventDefault();
+      const input = document.getElementById('commentInput');
+      const text = input.value.trim();
+      const item = items.find(i => i.id === currentItemId);
+      if (!text || !item) return;
+
+      item.comments.unshift({
+        author: 'Du',
+        text,
+        time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+      });
+      input.value = '';
+      renderComments(item);
+      render();
+    }
+
+    function renderComments(item) {
+      document.getElementById('commentsHeading').textContent = `Kommentare (${item.comments.length})`;
+      const list = document.getElementById('commentsList');
+      if (item.comments.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-muted); font-size:0.88rem;">Noch keine Kommentare. Schreib den ersten!</p>`;
+        return;
+      }
+      list.innerHTML = item.comments.map(c => `
+        <div class="comment-item">
+          <strong>${escapeHtml(c.author)} &bull; ${c.time}</strong>
+          <div>${escapeHtml(c.text)}</div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Erster Aufruf
+    render();
+  </script>
+</body>
+</html>
